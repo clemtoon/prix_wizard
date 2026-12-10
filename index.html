@@ -5,17 +5,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0f1115">
-<title>Prix Wizard</title>
+<meta name="apple-mobile-web-app-title" content="WizardPrice">
+<meta name="theme-color" content="#0b1a17">
+<title>WizardPrice</title>
 <style>
-  :root{--bg:#0f1115;--card:#1a1d24;--line:#2a2e38;--txt:#f2f3f5;--mute:#8b90a0;--acc:#ffcb05;--blue:#2f6fed}
+  :root{--bg:#0b1a17;--card:#14231fcc;--line:#ffffff22;--txt:#f2f3f5;--mute:#9fb3ad;--acc:#ffcb05;--blue:#2f6fed}
   *{box-sizing:border-box}
   html,body{height:100%}
-  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.35 -apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;
+  body{margin:0;color:var(--txt);font:15px/1.35 -apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;
+    background:var(--bg) url(fond.webp) center/cover no-repeat fixed;
     display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 12px)}
-  .top{display:flex;gap:10px;align-items:center;margin-bottom:10px}
-  h1{margin:0;font-size:19px;font-weight:800;white-space:nowrap}h1 span{color:var(--acc)}
-  input{flex:1;min-width:0;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);outline:none}
+  /* voile sombre : léger sur l'accueil, plus fort quand on lit une liste ou une fiche */
+  body::before{content:"";position:fixed;inset:0;z-index:-1;background:#0b1a17;opacity:.82;transition:opacity .3s}
+  body.accueil::before{opacity:.15}
+  .top{display:flex;gap:10px;align-items:center;margin-bottom:10px;transition:margin .3s}
+  h1{margin:0;font-size:19px;font-weight:800;white-space:nowrap;letter-spacing:-.01em}h1 span{color:var(--acc)}
+  .accueil .top{flex-direction:column;align-items:stretch;margin-top:47vh;gap:10px}
+  .accueil h1{font-size:40px;text-align:center;text-shadow:0 3px 0 #0008,0 0 24px #000c}
+  input{flex:1;min-width:0;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#0d1916e6;color:var(--txt);outline:none}
+  .accueil input{flex:none;padding:14px 16px;font-size:17px;border-radius:16px;box-shadow:0 8px 30px #000a}
   input:focus{border-color:var(--acc)}
   #sug{overflow:auto;flex:1}#sug:empty,#fiche:empty{display:none}
   .row{display:flex;gap:10px;align-items:center;padding:5px 6px;border-radius:10px;cursor:pointer}
@@ -39,8 +47,8 @@
   button{cursor:pointer}
 </style>
 </head>
-<body>
-<div class="top"><h1>Prix <span>Wizard</span></h1>
+<body class="accueil">
+<div class="top"><h1>Wizard<span>Price</span></h1>
   <input id="q" type="search" placeholder="Chargement…" autocomplete="off" autocorrect="off" spellcheck="false" disabled></div>
 <div id="sug"></div>
 <div id="fiche"></div>
@@ -69,12 +77,13 @@ Promise.all([fetch('urls.json').then(r => r.json()).then(u => URLS = u).catch(()
     const fr = res[i], en = Object.fromEntries(res[i+1].cards.map(c => [c.id, c.name]));
     for (const c of fr.cards) cartes[c.id] = {...c, set: fr.name, total: fr.cardCount.official, en: en[c.id] || c.name, cle: plat(c.name) + ' ' + plat(en[c.id] || '')};
   }
-  $('q').disabled = false; $('q').placeholder = 'Carte (ex : drac)'; $('q').focus();
+  $('q').disabled = false; $('q').placeholder = 'Rechercher une carte (ex : drac)';
 }).catch(() => $('q').placeholder = 'Erreur réseau, recharge');
 
 $('q').oninput = () => {
   const q = plat($('q').value.trim());
   $('fiche').innerHTML = '';
+  document.body.classList.toggle('accueil', !q);
   if (q.length < 2) return $('sug').innerHTML = '';
   const res = Object.values(cartes).filter(c => c.cle.includes(q)).sort((a,b) => b.cle.startsWith(q) - a.cle.startsWith(q)).slice(0, 40);
   $('sug').innerHTML = res.map(c => `<div class="row" data-id="${c.id}"><img src="${c.image}/low.webp" loading="lazy" alt="">
