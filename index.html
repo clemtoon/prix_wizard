@@ -47,29 +47,26 @@
 <main><div id="sug"></div><div id="fiche"></div></main>
 <script>
 const API = 'https://api.tcgdex.net/v2/';
-// id TCGdex : [nom de l'extension dans l'URL Cardmarket, code Cardmarket]
-const SETS = {base1:['Base-Set','BS'], base2:['Jungle','JU'], base3:['Fossil','FO'], base5:['Team-Rocket','TR'],
-  neo1:['Neo-Genesis','N1'], neo2:['Neo-Discovery','N2'], neo3:['Neo-Revelation','N3'], neo4:['Neo-Destiny','N4']};
+const SETS = ['base1','base2','base3','base5','neo1','neo2','neo3','neo4']; // extensions Wizard sorties en FR
 const LANGUES = [['Toutes',''],['Français','2'],['Anglais','1'],['Allemand','3'],['Espagnol','4'],['Italien','5']];
 const ETATS = [['Tous',''],['Mint','1'],['Near Mint','2'],['Excellent','3'],['Good','4'],['Light Played','5'],['Played','6']];
 const filtres = Object.assign({language:'2', minCondition:'', isFirstEd:''}, JSON.parse(localStorage.filtres || '{}'));
 const plat = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-const slug = s => plat(s).replace(/['’.]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').replace(/(^|-)([a-z])/g,(m,a,b)=>a+b.toUpperCase());
 const eur = v => v ? v.toLocaleString('fr-FR',{style:'currency',currency:'EUR'}) : '–';
 const $ = id => document.getElementById(id);
 const cartes = {};
-let carte = null;
+let carte = null, URLS = {};
 
-// Ex. Gengar de Fossile n°20 → Fossil/Gengar-V2-FO20 : "V<n>" seulement si le nom anglais existe plusieurs fois dans l'extension
+// Chemins relevés une fois pour toutes dans urls.json (voir resolve.js) ; sans chemin connu, on tombe sur la recherche
 function urlCardmarket(c) {
-  const [ext, code] = SETS[c.setId];
-  const memes = Object.values(cartes).filter(x => x.setId === c.setId && x.en === c.en).sort((a,b) => a.localId - b.localId);
-  const v = memes.length > 1 ? `-V${memes.indexOf(c) + 1}` : '';
   const p = new URLSearchParams(Object.entries(filtres).filter(([,val]) => val)).toString();
-  return `https://www.cardmarket.com/fr/Pokemon/Products/Singles/${ext}/${slug(c.en)}${v}-${code}${c.localId}${p ? '?' + p : ''}`;
+  const base = URLS[c.id] ? 'https://www.cardmarket.com/fr/Pokemon/Products/Singles/' + URLS[c.id]
+    : 'https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=' + encodeURIComponent(c.en);
+  return base + (p ? (base.includes('?') ? '&' : '?') + p : '');
 }
 
-Promise.all(Object.keys(SETS).flatMap(s => ['fr','en'].map(l => fetch(`${API}${l}/sets/${s}`).then(r => r.json())))).then(res => {
+Promise.all([fetch('urls.json').then(r => r.json()).then(u => URLS = u).catch(() => {}),
+  ...SETS.flatMap(s => ['fr','en'].map(l => fetch(`${API}${l}/sets/${s}`).then(r => r.json())))]).then(([, ...res]) => {
   for (let i = 0; i < res.length; i += 2) {
     const fr = res[i], en = Object.fromEntries(res[i+1].cards.map(c => [c.id, c.name]));
     for (const c of fr.cards) cartes[c.id] = {...c, setId: fr.id, set: fr.name, total: fr.cardCount.official, en: en[c.id] || c.name, cle: plat(c.name) + ' ' + plat(en[c.id] || '')};
