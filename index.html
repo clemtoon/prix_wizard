@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Prix Wizard</title>
+<style>
+  body{font:16px -apple-system,system-ui,sans-serif;margin:0;padding:12px;background:#111;color:#eee}
+  input{width:100%;box-sizing:border-box;font-size:18px;padding:12px;border-radius:10px;border:0}
+  #sug div{display:flex;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px solid #333}
+  #sug img{width:40px;border-radius:3px}
+  #sug small,.muted{color:#999}
+  #fiche img{width:100%;max-width:360px;display:block;margin:12px auto;border-radius:12px}
+  table{width:100%;border-collapse:collapse;margin:6px 0 18px}
+  td{padding:4px;border-bottom:1px solid #333}td:last-child{text-align:right;font-weight:600}
+  h3{margin:12px 0 0}a{color:#6cf}
+</style>
+</head>
+<body>
+<input id="q" placeholder="Chargement des cartes…" autocomplete="off" autocorrect="off" disabled>
+<div id="sug"></div>
+<div id="fiche"></div>
+<script>
+const API = 'https://api.tcgdex.net/v2/';
+const SETS = ['base1','base2','base3','base5','neo1','neo2','neo3','neo4']; // extensions Wizard sorties en FR
+const plat = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const eur = v => v ? v.toLocaleString('fr-FR',{style:'currency',currency:'EUR'}) : '–';
+const $ = id => document.getElementById(id);
+let cartes = [];
+
+Promise.all(SETS.map(s => fetch(API+'fr/sets/'+s).then(r => r.json()))).then(sets => {
+  for (const set of sets) for (const c of set.cards)
+    cartes.push({...c, set: set.name, total: set.cardCount.official, cle: plat(c.name)});
+  $('q').disabled = false; $('q').placeholder = 'Nom de la carte (ex : drac)'; $('q').focus();
+}).catch(() => $('q').placeholder = 'Erreur réseau, recharge la page');
+
+$('q').oninput = () => {
+  const q = plat($('q').value.trim());
+  $('fiche').innerHTML = '';
+  if (q.length < 2) return $('sug').innerHTML = '';
+  // les noms qui commencent par la saisie d'abord, puis ceux qui la contiennent
+  const res = cartes.filter(c => c.cle.includes(q)).sort((a,b) => b.cle.startsWith(q) - a.cle.startsWith(q)).slice(0, 30);
+  $('sug').innerHTML = res.map(c =>
+    `<div data-id="${c.id}"><img src="${c.image}/low.webp" loading="lazy"><span>${c.name}<br><small>${c.set} · ${c.localId}/${c.total}</small></span></div>`).join('');
+};
+
+$('sug').onclick = e => { const d = e.target.closest('[data-id]'); if (d) ouvrir(d.dataset.id); };
+
+async function ouvrir(id) {
+  $('sug').innerHTML = ''; $('fiche').innerHTML = '<p class="muted">Chargement…</p>';
+  const [fr, en] = await Promise.all([API+'fr/cards/'+id, API+'en/cards/'+id].map(u => fetch(u).then(r => r.json())));
+  // une ligne par produit Cardmarket (certaines variantes TCGdex partagent le même produit)
+  const vus = new Set(), blocs = [];
+  for (const v of fr.variants_detailed || []) {
+    const p = v.pricing?.cardmarket;
+    if (!p || vus.has(p.idProduct)) continue;
+    vus.add(p.idProduct);
+    const nom = [v.type, v.subtype, ...(v.stamp || [])].filter(Boolean).join(' · ');
+    blocs.push(`<h3>${nom}</h3><table>
+      <tr><td>Prix le plus bas en vente</td><td>${eur(p.low)}</td></tr>
+      <tr><td>Tendance</td><td>${eur(p.trend)}</td></tr>
+      <tr><td>Moyenne des ventes, 1 jour</td><td>${eur(p.avg1)}</td></tr>
+      <tr><td>Moyenne des ventes, 7 jours</td><td>${eur(p.avg7)}</td></tr>
+      <tr><td>Moyenne des ventes, 30 jours</td><td>${eur(p.avg30)}</td></tr></table>`);
+  }
+  if (!blocs.length && fr.pricing?.cardmarket) { const p = fr.pricing.cardmarket;
+    blocs.push(`<table><tr><td>Plus bas</td><td>${eur(p.low)}</td></tr><tr><td>Tendance</td><td>${eur(p.trend)}</td></tr><tr><td>Moy. 30 j</td><td>${eur(p.avg30)}</td></tr></table>`); }
+  const cm = 'https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=' + encodeURIComponent(en.name || fr.name);
+  $('fiche').innerHTML = `<img src="${fr.image}/high.webp">
+    <h2>${fr.name} <small class="muted">${fr.localId} · ${fr.set.name}</small></h2>
+    ${blocs.join('') || '<p>Pas de prix Cardmarket pour cette carte.</p>'}
+    <p class="muted">Prix Cardmarket toutes langues et tous états confondus (via TCGdex, mis à jour chaque jour).</p>
+    <p><a href="${cm}" target="_blank">Ouvrir la recherche sur Cardmarket (${en.name || fr.name})</a></p>`;
+}
+</script>
+</body>
+</html>
