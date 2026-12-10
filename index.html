@@ -2,77 +2,135 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f1115">
 <title>Prix Wizard</title>
 <style>
-  body{font:16px -apple-system,system-ui,sans-serif;margin:0;padding:12px;background:#111;color:#eee}
-  input{width:100%;box-sizing:border-box;font-size:18px;padding:12px;border-radius:10px;border:0}
-  #sug div{display:flex;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px solid #333}
-  #sug img{width:40px;border-radius:3px}
-  #sug small,.muted{color:#999}
-  #fiche img{width:100%;max-width:360px;display:block;margin:12px auto;border-radius:12px}
-  table{width:100%;border-collapse:collapse;margin:6px 0 18px}
-  td{padding:4px;border-bottom:1px solid #333}td:last-child{text-align:right;font-weight:600}
-  h3{margin:12px 0 0}a{color:#6cf}
+  :root{--bg:#0f1115;--card:#1a1d24;--line:#2a2e38;--txt:#f2f3f5;--mute:#8b90a0;--acc:#ffcb05;--blue:#3d7dff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 -apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+  header{position:sticky;top:0;z-index:2;background:var(--bg);padding:calc(env(safe-area-inset-top) + 12px) 16px 12px}
+  h1{margin:0 0 10px;font-size:22px;font-weight:800}h1 span{color:var(--acc)}
+  input{width:100%;font-size:17px;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--txt);outline:none}
+  input:focus{border-color:var(--acc)}
+  main{padding:0 16px calc(env(safe-area-inset-bottom) + 24px)}
+  .row{display:flex;gap:12px;align-items:center;padding:8px;border-radius:12px;cursor:pointer}
+  .row:active{background:var(--card)}
+  .row img{width:46px;height:64px;object-fit:cover;border-radius:4px;background:var(--card)}
+  .row b{display:block;font-weight:600}.mute{color:var(--mute);font-size:13px}
+  .hero{display:flex;gap:14px;align-items:flex-start;margin:4px 0 16px}
+  .hero img{width:42%;max-width:220px;border-radius:10px;box-shadow:0 6px 24px #0008}
+  .hero h2{margin:0 0 4px;font-size:21px}
+  .var{background:var(--card);border-radius:14px;padding:12px;margin-bottom:12px}
+  .var h3{margin:0 0 10px;font-size:14px;color:var(--acc);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .tile{background:var(--bg);border-radius:10px;padding:8px 10px}
+  .tile .mute{font-size:12px}.tile div:last-child{font-size:18px;font-weight:700}
+  .tile.big{grid-column:span 2}.tile.big div:last-child{font-size:24px;color:var(--acc)}
+  .filters{background:var(--card);border-radius:14px;padding:12px;margin:16px 0 12px}
+  .filters p{margin:0 0 6px;font-size:13px;color:var(--mute)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .chip{border:1px solid var(--line);background:var(--bg);color:var(--txt);border-radius:999px;padding:7px 12px;font-size:14px}
+  .chip.on{background:var(--acc);border-color:var(--acc);color:#111;font-weight:700}
+  .cta{display:block;text-align:center;background:var(--blue);color:#fff;text-decoration:none;font-weight:700;padding:15px;border-radius:14px;font-size:17px}
+  .note{margin-top:10px;font-size:12px;color:var(--mute);text-align:center}
+  .note a{color:var(--mute)}
 </style>
 </head>
 <body>
-<input id="q" placeholder="Chargement des cartes…" autocomplete="off" autocorrect="off" disabled>
-<div id="sug"></div>
-<div id="fiche"></div>
+<header>
+  <h1>Prix <span>Wizard</span></h1>
+  <input id="q" type="search" placeholder="Chargement des cartes…" autocomplete="off" autocorrect="off" spellcheck="false" disabled>
+</header>
+<main><div id="sug"></div><div id="fiche"></div></main>
 <script>
 const API = 'https://api.tcgdex.net/v2/';
-const SETS = ['base1','base2','base3','base5','neo1','neo2','neo3','neo4']; // extensions Wizard sorties en FR
+// id TCGdex : [nom de l'extension dans l'URL Cardmarket, code Cardmarket]
+const SETS = {base1:['Base-Set','BS'], base2:['Jungle','JU'], base3:['Fossil','FO'], base5:['Team-Rocket','TR'],
+  neo1:['Neo-Genesis','N1'], neo2:['Neo-Discovery','N2'], neo3:['Neo-Revelation','N3'], neo4:['Neo-Destiny','N4']};
+const LANGUES = [['Toutes',''],['Français','2'],['Anglais','1'],['Allemand','3'],['Espagnol','4'],['Italien','5']];
+const ETATS = [['Tous',''],['Mint','1'],['Near Mint','2'],['Excellent','3'],['Good','4'],['Light Played','5'],['Played','6']];
+const filtres = Object.assign({language:'2', minCondition:'', isFirstEd:''}, JSON.parse(localStorage.filtres || '{}'));
 const plat = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const slug = s => plat(s).replace(/['’.]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').replace(/(^|-)([a-z])/g,(m,a,b)=>a+b.toUpperCase());
 const eur = v => v ? v.toLocaleString('fr-FR',{style:'currency',currency:'EUR'}) : '–';
 const $ = id => document.getElementById(id);
-let cartes = [];
+const cartes = {};
+let carte = null;
 
-Promise.all(SETS.map(s => fetch(API+'fr/sets/'+s).then(r => r.json()))).then(sets => {
-  for (const set of sets) for (const c of set.cards)
-    cartes.push({...c, set: set.name, total: set.cardCount.official, cle: plat(c.name)});
-  $('q').disabled = false; $('q').placeholder = 'Nom de la carte (ex : drac)'; $('q').focus();
+// Ex. Gengar de Fossile n°20 → Fossil/Gengar-V2-FO20 : "V<n>" seulement si le nom anglais existe plusieurs fois dans l'extension
+function urlCardmarket(c) {
+  const [ext, code] = SETS[c.setId];
+  const memes = Object.values(cartes).filter(x => x.setId === c.setId && x.en === c.en).sort((a,b) => a.localId - b.localId);
+  const v = memes.length > 1 ? `-V${memes.indexOf(c) + 1}` : '';
+  const p = new URLSearchParams(Object.entries(filtres).filter(([,val]) => val)).toString();
+  return `https://www.cardmarket.com/fr/Pokemon/Products/Singles/${ext}/${slug(c.en)}${v}-${code}${c.localId}${p ? '?' + p : ''}`;
+}
+
+Promise.all(Object.keys(SETS).flatMap(s => ['fr','en'].map(l => fetch(`${API}${l}/sets/${s}`).then(r => r.json())))).then(res => {
+  for (let i = 0; i < res.length; i += 2) {
+    const fr = res[i], en = Object.fromEntries(res[i+1].cards.map(c => [c.id, c.name]));
+    for (const c of fr.cards) cartes[c.id] = {...c, setId: fr.id, set: fr.name, total: fr.cardCount.official, en: en[c.id] || c.name, cle: plat(c.name) + ' ' + plat(en[c.id] || '')};
+  }
+  $('q').disabled = false; $('q').placeholder = 'Rechercher une carte (ex : drac)'; $('q').focus();
 }).catch(() => $('q').placeholder = 'Erreur réseau, recharge la page');
 
 $('q').oninput = () => {
   const q = plat($('q').value.trim());
   $('fiche').innerHTML = '';
   if (q.length < 2) return $('sug').innerHTML = '';
-  // les noms qui commencent par la saisie d'abord, puis ceux qui la contiennent
-  const res = cartes.filter(c => c.cle.includes(q)).sort((a,b) => b.cle.startsWith(q) - a.cle.startsWith(q)).slice(0, 30);
-  $('sug').innerHTML = res.map(c =>
-    `<div data-id="${c.id}"><img src="${c.image}/low.webp" loading="lazy"><span>${c.name}<br><small>${c.set} · ${c.localId}/${c.total}</small></span></div>`).join('');
+  const res = Object.values(cartes).filter(c => c.cle.includes(q)).sort((a,b) => b.cle.startsWith(q) - a.cle.startsWith(q)).slice(0, 40);
+  $('sug').innerHTML = res.map(c => `<div class="row" data-id="${c.id}"><img src="${c.image}/low.webp" loading="lazy" alt="">
+    <div><b>${c.name}</b><span class="mute">${c.set} · ${c.localId}/${c.total}</span></div></div>`).join('')
+    || '<p class="mute">Aucune carte trouvée.</p>';
 };
-
 $('sug').onclick = e => { const d = e.target.closest('[data-id]'); if (d) ouvrir(d.dataset.id); };
 
 async function ouvrir(id) {
-  $('sug').innerHTML = ''; $('fiche').innerHTML = '<p class="muted">Chargement…</p>';
-  const [fr, en] = await Promise.all([API+'fr/cards/'+id, API+'en/cards/'+id].map(u => fetch(u).then(r => r.json())));
-  // une ligne par produit Cardmarket (certaines variantes TCGdex partagent le même produit)
+  carte = cartes[id];
+  $('sug').innerHTML = ''; $('q').blur(); scrollTo(0, 0);
+  $('fiche').innerHTML = '<p class="mute">Chargement…</p>';
+  const fr = await fetch(API + 'fr/cards/' + id).then(r => r.json());
   const vus = new Set(), blocs = [];
   for (const v of fr.variants_detailed || []) {
     const p = v.pricing?.cardmarket;
-    if (!p || vus.has(p.idProduct)) continue;
+    if (!p || vus.has(p.idProduct)) continue; // plusieurs variantes TCGdex peuvent partager le même produit
     vus.add(p.idProduct);
-    const nom = [v.type, v.subtype, ...(v.stamp || [])].filter(Boolean).join(' · ');
-    blocs.push(`<h3>${nom}</h3><table>
-      <tr><td>Prix le plus bas en vente</td><td>${eur(p.low)}</td></tr>
-      <tr><td>Tendance</td><td>${eur(p.trend)}</td></tr>
-      <tr><td>Moyenne des ventes, 1 jour</td><td>${eur(p.avg1)}</td></tr>
-      <tr><td>Moyenne des ventes, 7 jours</td><td>${eur(p.avg7)}</td></tr>
-      <tr><td>Moyenne des ventes, 30 jours</td><td>${eur(p.avg30)}</td></tr></table>`);
+    blocs.push(prix([v.type, v.subtype, ...(v.stamp || [])].filter(Boolean).join(' · '), p));
   }
-  if (!blocs.length && fr.pricing?.cardmarket) { const p = fr.pricing.cardmarket;
-    blocs.push(`<table><tr><td>Plus bas</td><td>${eur(p.low)}</td></tr><tr><td>Tendance</td><td>${eur(p.trend)}</td></tr><tr><td>Moy. 30 j</td><td>${eur(p.avg30)}</td></tr></table>`); }
-  const cm = 'https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=' + encodeURIComponent(en.name || fr.name);
-  $('fiche').innerHTML = `<img src="${fr.image}/high.webp">
-    <h2>${fr.name} <small class="muted">${fr.localId} · ${fr.set.name}</small></h2>
-    ${blocs.join('') || '<p>Pas de prix Cardmarket pour cette carte.</p>'}
-    <p class="muted">Prix Cardmarket toutes langues et tous états confondus (via TCGdex, mis à jour chaque jour).</p>
-    <p><a href="${cm}" target="_blank">Ouvrir la recherche sur Cardmarket (${en.name || fr.name})</a></p>`;
+  if (!blocs.length && fr.pricing?.cardmarket) blocs.push(prix('Prix', fr.pricing.cardmarket));
+  $('fiche').innerHTML = `<div class="hero"><img src="${fr.image}/high.webp" alt="">
+      <div><h2>${fr.name}</h2><div class="mute">${carte.en}<br>${fr.set.name} · ${fr.localId}/${carte.total}${fr.rarity ? '<br>' + fr.rarity : ''}</div></div></div>
+    ${blocs.join('') || '<p class="mute">Pas de prix Cardmarket pour cette carte.</p>'}
+    <div class="filters">
+      <p>Langue</p><div class="chips">${chips('language', LANGUES)}</div>
+      <p>État minimum</p><div class="chips">${chips('minCondition', ETATS)}</div>
+      <div class="chips"><button class="chip${filtres.isFirstEd ? ' on' : ''}" data-f="isFirstEd" data-v="${filtres.isFirstEd ? '' : 'Y'}">1re Édition uniquement</button></div>
+      <a id="cm" class="cta" target="_blank" rel="noopener" href="${urlCardmarket(carte)}">Voir sur Cardmarket</a>
+    </div>
+    <p class="note">Prix ci-dessus : guide Cardmarket toutes langues et tous états (via TCGdex, mis à jour chaque jour).<br>
+      Lien qui ne marche pas ? <a target="_blank" rel="noopener" href="https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${encodeURIComponent(carte.en)}">Recherche Cardmarket</a></p>`;
 }
+
+const prix = (titre, p) => `<div class="var"><h3>${titre}</h3><div class="grid">
+  <div class="tile big"><div class="mute">Tendance</div><div>${eur(p.trend)}</div></div>
+  <div class="tile"><div class="mute">Moins cher en vente</div><div>${eur(p.low)}</div></div>
+  <div class="tile"><div class="mute">Moy. ventes 1 j</div><div>${eur(p.avg1)}</div></div>
+  <div class="tile"><div class="mute">Moy. ventes 7 j</div><div>${eur(p.avg7)}</div></div>
+  <div class="tile"><div class="mute">Moy. ventes 30 j</div><div>${eur(p.avg30)}</div></div></div></div>`;
+const chips = (f, opts) => opts.map(([nom, v]) => `<button class="chip${filtres[f] === v ? ' on' : ''}" data-f="${f}" data-v="${v}">${nom}</button>`).join('');
+
+$('fiche').onclick = e => {
+  const b = e.target.closest('[data-f]'); if (!b) return;
+  filtres[b.dataset.f] = b.dataset.v;
+  localStorage.filtres = JSON.stringify(filtres); // garde les filtres d'une visite à l'autre
+  const f = b.closest('.filters');
+  f.querySelectorAll(`[data-f="${b.dataset.f}"]`).forEach(x => x.classList.toggle('on', b.dataset.f === 'isFirstEd' ? !!filtres.isFirstEd : x === b));
+  if (b.dataset.f === 'isFirstEd') b.dataset.v = filtres.isFirstEd ? '' : 'Y';
+  $('cm').href = urlCardmarket(carte);
+};
 </script>
 </body>
 </html>
