@@ -21,7 +21,10 @@
   .top{display:flex;gap:10px;align-items:center;margin-bottom:10px;transition:margin .3s}
   h1{margin:0;font-size:19px;font-weight:800;white-space:nowrap;letter-spacing:-.01em}h1 span{color:var(--acc)}
   .accueil .top{flex-direction:column;align-items:stretch;margin-top:47vh;gap:10px}
-  .accueil h1{font-size:40px;text-align:center;text-shadow:0 3px 0 #0008,0 0 24px #000c}
+  /* accueil : grand logo en haut sur les arbres ; ailleurs : nom en petit à côté de la recherche */
+  .logo{display:none}
+  .accueil h1 .petit{display:none}
+  .accueil .logo{display:block;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 3vh);margin:auto;width:min(86vw,380px);filter:drop-shadow(0 6px 14px #000c)}
   input{flex:1;min-width:0;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#0d1916e6;color:var(--txt);outline:none}
   .accueil input{flex:none;padding:14px 16px;font-size:17px;border-radius:16px;box-shadow:0 8px 30px #000a}
   input:focus{border-color:var(--acc)}
@@ -48,7 +51,27 @@
 </style>
 </head>
 <body class="accueil">
-<div class="top"><h1>Wizard<span>Price</span></h1>
+<div class="top"><h1><span class="petit">Wizard<span>Price</span></span>
+  <svg class="logo" viewBox="0 0 360 200" role="img" aria-label="WizardPrice">
+    <defs>
+      <linearGradient id="or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".5" stop-color="#ffcb05"/><stop offset="1" stop-color="#c98a00"/></linearGradient>
+      <linearGradient id="lettres" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7b2ff"/><stop offset="1" stop-color="#7a74d1"/></linearGradient>
+      <radialGradient id="halo"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff8" /><stop offset="1" stop-color="#fff0"/></radialGradient>
+    </defs>
+    <!-- bannière en vague, bord doré -->
+    <path d="M14 70 C90 18 230 8 346 34 L334 166 C232 146 110 156 26 194 Z" fill="#0b0b10" stroke="url(#or)" stroke-width="7" stroke-linejoin="round"/>
+    
+    <g transform="rotate(-6 180 100)" font-family="Georgia,'Times New Roman',serif" font-weight="700" text-anchor="middle" fill="url(#lettres)" stroke="#0b0b10" stroke-width="1">
+      <text x="180" y="108" font-size="72" letter-spacing="1">Wizard</text>
+      <text x="188" y="142" font-size="25" letter-spacing="9" fill="url(#or)">PRICE</text>
+    </g>
+    <!-- étincelle sur le W -->
+    <g transform="translate(96 62)">
+      <circle r="30" fill="url(#halo)"/>
+      <path d="M0 -40 L5 -5 L40 0 L5 5 L0 40 L-5 5 L-40 0 L-5 -5 Z" fill="#fff"/>
+      <path d="M0 -18 L3 -3 L18 0 L3 3 L0 18 L-3 3 L-18 0 L-3 -3 Z" fill="#fff" transform="rotate(45)"/>
+    </g>
+  </svg></h1>
   <input id="q" type="search" placeholder="Chargement…" autocomplete="off" autocorrect="off" spellcheck="false" disabled></div>
 <div id="sug"></div>
 <div id="fiche"></div>
