@@ -8,51 +8,49 @@
 <meta name="theme-color" content="#0f1115">
 <title>Prix Wizard</title>
 <style>
-  :root{--bg:#0f1115;--card:#1a1d24;--line:#2a2e38;--txt:#f2f3f5;--mute:#8b90a0;--acc:#ffcb05;--blue:#3d7dff}
+  :root{--bg:#0f1115;--card:#1a1d24;--line:#2a2e38;--txt:#f2f3f5;--mute:#8b90a0;--acc:#ffcb05;--blue:#2f6fed}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 -apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-  header{position:sticky;top:0;z-index:2;background:var(--bg);padding:calc(env(safe-area-inset-top) + 12px) 16px 12px}
-  h1{margin:0 0 10px;font-size:22px;font-weight:800}h1 span{color:var(--acc)}
-  input{width:100%;font-size:17px;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--txt);outline:none}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.35 -apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;
+    display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 12px)}
+  .top{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+  h1{margin:0;font-size:19px;font-weight:800;white-space:nowrap}h1 span{color:var(--acc)}
+  input{flex:1;min-width:0;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);outline:none}
   input:focus{border-color:var(--acc)}
-  main{padding:0 16px calc(env(safe-area-inset-bottom) + 24px)}
-  .row{display:flex;gap:12px;align-items:center;padding:8px;border-radius:12px;cursor:pointer}
+  #sug{overflow:auto;flex:1}#sug:empty,#fiche:empty{display:none}
+  .row{display:flex;gap:10px;align-items:center;padding:5px 6px;border-radius:10px;cursor:pointer}
   .row:active{background:var(--card)}
-  .row img{width:46px;height:64px;object-fit:cover;border-radius:4px;background:var(--card)}
-  .row b{display:block;font-weight:600}.mute{color:var(--mute);font-size:13px}
-  .hero{display:flex;gap:14px;align-items:flex-start;margin:4px 0 16px}
-  .hero img{width:42%;max-width:220px;border-radius:10px;box-shadow:0 6px 24px #0008}
-  .hero h2{margin:0 0 4px;font-size:21px}
-  .var{background:var(--card);border-radius:14px;padding:12px;margin-bottom:12px}
-  .var h3{margin:0 0 10px;font-size:14px;color:var(--acc);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .tile{background:var(--bg);border-radius:10px;padding:8px 10px}
-  .tile .mute{font-size:12px}.tile div:last-child{font-size:18px;font-weight:700}
-  .tile.big{grid-column:span 2}.tile.big div:last-child{font-size:24px;color:var(--acc)}
-  .filters{background:var(--card);border-radius:14px;padding:12px;margin:16px 0 12px}
-  .filters p{margin:0 0 6px;font-size:13px;color:var(--mute)}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-  .chip{border:1px solid var(--line);background:var(--bg);color:var(--txt);border-radius:999px;padding:7px 12px;font-size:14px}
-  .chip.on{background:var(--acc);border-color:var(--acc);color:#111;font-weight:700}
-  .cta{display:block;text-align:center;background:var(--blue);color:#fff;text-decoration:none;font-weight:700;padding:15px;border-radius:14px;font-size:17px}
-  .note{margin-top:10px;font-size:12px;color:var(--mute);text-align:center}
-  .note a{color:var(--mute)}
+  .row img{width:36px;height:50px;object-fit:cover;border-radius:3px;background:var(--card)}
+  .row b{display:block;font-weight:600}.mute{color:var(--mute);font-size:12.5px}
+  #fiche{flex:1;display:flex;flex-direction:column;min-height:0}
+  .carte{flex:1;min-height:0;position:relative;margin-bottom:10px}
+  .carte img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 18px #000a)}
+  .titre{text-align:center;margin-bottom:10px}.titre b{font-size:17px}
+  .ligne{display:flex;gap:6px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}
+  .lang{font-size:24px;line-height:1;padding:5px 7px;border-radius:10px;border:2px solid transparent;background:var(--card);opacity:.45}
+  .lang.on{opacity:1;border-color:var(--acc)}
+  /* pastilles d'état aux couleurs de Cardmarket */
+  .etat{font:700 12px/1 -apple-system,system-ui,sans-serif;color:#fff;padding:7px 0;width:38px;border-radius:6px;border:2px solid transparent;opacity:.3}
+  .etat.ok{opacity:1}.etat.on{border-color:#fff}
+  .MT{background:#17a2b8}.NM{background:#28a745}.EX{background:#9bc43c}.GD{background:#e3b505}.LP{background:#f5841f}.PL{background:#e8572c}.PO{background:#c82333}
+  .ed1{font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mute)}
+  .ed1.on{background:var(--acc);border-color:var(--acc);color:#111}
+  .cta{display:block;text-align:center;background:var(--blue);color:#fff;text-decoration:none;font-weight:700;padding:14px;border-radius:14px;font-size:16px}
+  button{cursor:pointer}
 </style>
 </head>
 <body>
-<header>
-  <h1>Prix <span>Wizard</span></h1>
-  <input id="q" type="search" placeholder="Chargement des cartes…" autocomplete="off" autocorrect="off" spellcheck="false" disabled>
-</header>
-<main><div id="sug"></div><div id="fiche"></div></main>
+<div class="top"><h1>Prix <span>Wizard</span></h1>
+  <input id="q" type="search" placeholder="Chargement…" autocomplete="off" autocorrect="off" spellcheck="false" disabled></div>
+<div id="sug"></div>
+<div id="fiche"></div>
 <script>
 const API = 'https://api.tcgdex.net/v2/';
 const SETS = ['base1','base2','base3','base5','neo1','neo2','neo3','neo4']; // extensions Wizard sorties en FR
-const LANGUES = [['Toutes',''],['Français','2'],['Anglais','1'],['Allemand','3'],['Espagnol','4'],['Italien','5']];
-const ETATS = [['Tous',''],['Mint','1'],['Near Mint','2'],['Excellent','3'],['Good','4'],['Light Played','5'],['Played','6']];
+const LANGUES = [['🇫🇷','2','Français'],['🇬🇧','1','Anglais'],['🇩🇪','3','Allemand'],['🇮🇹','5','Italien'],['🇪🇸','4','Espagnol']];
+const ETATS = [['MT','Mint'],['NM','Near Mint'],['EX','Excellent'],['GD','Good'],['LP','Light Played'],['PL','Played'],['PO','Poor']]; // minCondition = rang (1 à 7)
 const filtres = Object.assign({language:'2', minCondition:'', isFirstEd:''}, JSON.parse(localStorage.filtres || '{}'));
 const plat = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-const eur = v => v ? v.toLocaleString('fr-FR',{style:'currency',currency:'EUR'}) : '–';
 const $ = id => document.getElementById(id);
 const cartes = {};
 let carte = null, URLS = {};
@@ -69,10 +67,10 @@ Promise.all([fetch('urls.json').then(r => r.json()).then(u => URLS = u).catch(()
   ...SETS.flatMap(s => ['fr','en'].map(l => fetch(`${API}${l}/sets/${s}`).then(r => r.json())))]).then(([, ...res]) => {
   for (let i = 0; i < res.length; i += 2) {
     const fr = res[i], en = Object.fromEntries(res[i+1].cards.map(c => [c.id, c.name]));
-    for (const c of fr.cards) cartes[c.id] = {...c, setId: fr.id, set: fr.name, total: fr.cardCount.official, en: en[c.id] || c.name, cle: plat(c.name) + ' ' + plat(en[c.id] || '')};
+    for (const c of fr.cards) cartes[c.id] = {...c, set: fr.name, total: fr.cardCount.official, en: en[c.id] || c.name, cle: plat(c.name) + ' ' + plat(en[c.id] || '')};
   }
-  $('q').disabled = false; $('q').placeholder = 'Rechercher une carte (ex : drac)'; $('q').focus();
-}).catch(() => $('q').placeholder = 'Erreur réseau, recharge la page');
+  $('q').disabled = false; $('q').placeholder = 'Carte (ex : drac)'; $('q').focus();
+}).catch(() => $('q').placeholder = 'Erreur réseau, recharge');
 
 $('q').oninput = () => {
   const q = plat($('q').value.trim());
@@ -83,50 +81,36 @@ $('q').oninput = () => {
     <div><b>${c.name}</b><span class="mute">${c.set} · ${c.localId}/${c.total}</span></div></div>`).join('')
     || '<p class="mute">Aucune carte trouvée.</p>';
 };
+$('q').onfocus = () => $('q').select();
 $('sug').onclick = e => { const d = e.target.closest('[data-id]'); if (d) ouvrir(d.dataset.id); };
 
-async function ouvrir(id) {
+function ouvrir(id) {
   carte = cartes[id];
-  $('sug').innerHTML = ''; $('q').blur(); scrollTo(0, 0);
-  $('fiche').innerHTML = '<p class="mute">Chargement…</p>';
-  const fr = await fetch(API + 'fr/cards/' + id).then(r => r.json());
-  const vus = new Set(), blocs = [];
-  for (const v of fr.variants_detailed || []) {
-    const p = v.pricing?.cardmarket;
-    if (!p || vus.has(p.idProduct)) continue; // plusieurs variantes TCGdex peuvent partager le même produit
-    vus.add(p.idProduct);
-    blocs.push(prix([v.type, v.subtype, ...(v.stamp || [])].filter(Boolean).join(' · '), p));
-  }
-  if (!blocs.length && fr.pricing?.cardmarket) blocs.push(prix('Prix', fr.pricing.cardmarket));
-  $('fiche').innerHTML = `<div class="hero"><img src="${fr.image}/high.webp" alt="">
-      <div><h2>${fr.name}</h2><div class="mute">${carte.en}<br>${fr.set.name} · ${fr.localId}/${carte.total}${fr.rarity ? '<br>' + fr.rarity : ''}</div></div></div>
-    ${blocs.join('') || '<p class="mute">Pas de prix Cardmarket pour cette carte.</p>'}
-    <div class="filters">
-      <p>Langue</p><div class="chips">${chips('language', LANGUES)}</div>
-      <p>État minimum</p><div class="chips">${chips('minCondition', ETATS)}</div>
-      <div class="chips"><button class="chip${filtres.isFirstEd ? ' on' : ''}" data-f="isFirstEd" data-v="${filtres.isFirstEd ? '' : 'Y'}">1re Édition uniquement</button></div>
-      <a id="cm" class="cta" target="_blank" rel="noopener" href="${urlCardmarket(carte)}">Voir sur Cardmarket</a>
-    </div>
-    <p class="note">Prix ci-dessus : guide Cardmarket toutes langues et tous états (via TCGdex, mis à jour chaque jour).<br>
-      Lien qui ne marche pas ? <a target="_blank" rel="noopener" href="https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${encodeURIComponent(carte.en)}">Recherche Cardmarket</a></p>`;
+  $('sug').innerHTML = ''; $('q').blur();
+  $('fiche').innerHTML = `<div class="carte"><img src="${carte.image}/high.webp" alt="${carte.name}"></div>
+    <div class="titre"><b>${carte.name}</b><div class="mute">${carte.en} · ${carte.set} · ${carte.localId}/${carte.total}</div></div>
+    <div class="ligne" id="filtres"></div>
+    <a id="cm" class="cta" target="_blank" rel="noopener">Voir sur Cardmarket</a>`;
+  majFiltres();
 }
 
-const prix = (titre, p) => `<div class="var"><h3>${titre}</h3><div class="grid">
-  <div class="tile big"><div class="mute">Tendance</div><div>${eur(p.trend)}</div></div>
-  <div class="tile"><div class="mute">Moins cher en vente</div><div>${eur(p.low)}</div></div>
-  <div class="tile"><div class="mute">Moy. ventes 1 j</div><div>${eur(p.avg1)}</div></div>
-  <div class="tile"><div class="mute">Moy. ventes 7 j</div><div>${eur(p.avg7)}</div></div>
-  <div class="tile"><div class="mute">Moy. ventes 30 j</div><div>${eur(p.avg30)}</div></div></div></div>`;
-const chips = (f, opts) => opts.map(([nom, v]) => `<button class="chip${filtres[f] === v ? ' on' : ''}" data-f="${f}" data-v="${v}">${nom}</button>`).join('');
+function majFiltres() {
+  const min = +filtres.minCondition || 8;
+  $('filtres').innerHTML =
+    LANGUES.map(([drapeau, v, nom]) => `<button class="lang${filtres.language === v ? ' on' : ''}" data-f="language" data-v="${v}" aria-label="${nom}" aria-pressed="${filtres.language === v}">${drapeau}</button>`).join('')
+    + '<div style="flex-basis:100%"></div>'
+    + ETATS.map(([code, nom], i) => `<button class="etat ${code}${i + 1 <= min ? ' ok' : ''}${i + 1 === min ? ' on' : ''}" data-f="minCondition" data-v="${i + 1}" aria-label="${nom} minimum" aria-pressed="${i + 1 === min}">${code}</button>`).join('')
+    + '<div style="flex-basis:100%"></div>'
+    + `<button class="ed1${filtres.isFirstEd ? ' on' : ''}" data-f="isFirstEd" data-v="Y" aria-pressed="${!!filtres.isFirstEd}">1re Édition</button>`;
+  $('cm').href = urlCardmarket(carte);
+}
 
+// un appui choisit le filtre, un second appui sur le même l'enlève
 $('fiche').onclick = e => {
   const b = e.target.closest('[data-f]'); if (!b) return;
-  filtres[b.dataset.f] = b.dataset.v;
+  filtres[b.dataset.f] = filtres[b.dataset.f] === b.dataset.v ? '' : b.dataset.v;
   localStorage.filtres = JSON.stringify(filtres); // garde les filtres d'une visite à l'autre
-  const f = b.closest('.filters');
-  f.querySelectorAll(`[data-f="${b.dataset.f}"]`).forEach(x => x.classList.toggle('on', b.dataset.f === 'isFirstEd' ? !!filtres.isFirstEd : x === b));
-  if (b.dataset.f === 'isFirstEd') b.dataset.v = filtres.isFirstEd ? '' : 'Y';
-  $('cm').href = urlCardmarket(carte);
+  majFiltres();
 };
 </script>
 </body>
