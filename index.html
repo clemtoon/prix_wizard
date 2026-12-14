@@ -6,77 +6,93 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="WizardPrice">
-<meta name="theme-color" content="#0b1a17">
+<meta name="theme-color" content="#4a2380">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
 <title>WizardPrice</title>
 <style>
-  :root{--bg:#0b1a17;--card:#14231fcc;--line:#ffffff22;--txt:#f2f3f5;--mute:#9fb3ad;--acc:#ffcb05;--blue:#2f6fed}
-  *{box-sizing:border-box}
-  html,body{height:100%}
-  body{margin:0;color:var(--txt);font:15px/1.35 -apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;
-    background:var(--bg) url(fond.webp) center/cover no-repeat fixed;
-    display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 12px)}
-  /* voile sombre : léger sur l'accueil, plus fort quand on lit une liste ou une fiche */
-  body::before{content:"";position:fixed;inset:0;z-index:-1;background:#0b1a17;opacity:.82;transition:opacity .3s}
-  #fond{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none}
-  body.accueil::before{opacity:.15}
-  .top{display:flex;gap:10px;align-items:center;margin-bottom:10px;transition:margin .3s}
-  h1{margin:0;font-size:19px;font-weight:800;white-space:nowrap;letter-spacing:-.01em}h1 span{color:var(--acc)}
-  .accueil .top{flex-direction:column;align-items:stretch;margin-top:47vh;gap:10px}
-  /* accueil : grand logo en haut sur les arbres ; ailleurs : nom en petit à côté de la recherche */
-  .logo{display:none}
-  .accueil h1 .petit{display:none}
-  .accueil .logo{display:block;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 3vh);margin:auto;width:min(86vw,380px);filter:drop-shadow(0 6px 14px #000c)}
-  input{flex:1;min-width:0;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#0d1916e6;color:var(--txt);outline:none}
-  .accueil input{flex:none;padding:14px 16px;font-size:17px;border-radius:16px;box-shadow:0 8px 30px #000a}
-  input:focus{border-color:var(--acc)}
-  #sug{overflow:auto;flex:1}#sug:empty,#fiche:empty{display:none}
-  .row{display:flex;gap:10px;align-items:center;padding:5px 6px;border-radius:10px;cursor:pointer}
-  .row:active{background:var(--card)}
-  .row img{width:36px;height:50px;object-fit:cover;border-radius:3px;background:var(--card)}
-  .row b{display:block;font-weight:600}.mute{color:var(--mute);font-size:12.5px}
-  #fiche{flex:1;display:flex;flex-direction:column;min-height:0}
-  .carte{flex:1;min-height:0;position:relative;margin-bottom:10px}
-  .carte img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 18px #000a)}
-  .titre{text-align:center;margin-bottom:10px}.titre b{font-size:17px}
-  .ligne{display:flex;gap:6px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}
-  .lang{font-size:24px;line-height:1;padding:5px 7px;border-radius:10px;border:2px solid transparent;background:var(--card);opacity:.45}
-  .lang.on{opacity:1;border-color:var(--acc)}
-  /* pastilles d'état aux couleurs de Cardmarket */
-  .etat{font:700 12px/1 -apple-system,system-ui,sans-serif;color:#fff;padding:7px 0;width:38px;border-radius:6px;border:2px solid transparent;opacity:.3}
-  .etat.ok{opacity:1}.etat.on{border-color:#fff}
-  .MT{background:#17a2b8}.NM{background:#28a745}.EX{background:#9bc43c}.GD{background:#e3b505}.LP{background:#f5841f}.PL{background:#e8572c}.PO{background:#c82333}
-  .ed1{font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mute)}
-  .ed1.on{background:var(--acc);border-color:var(--acc);color:#111}
-  .cta{display:block;text-align:center;background:var(--blue);color:#fff;text-decoration:none;font-weight:700;padding:14px;border-radius:14px;font-size:16px}
-  button{cursor:pointer}
+/* Style Game Boy Color : coque violette, écran crème, couleurs vives, police pixel, cadres carrés et ombres en escalier */
+:root{--ink:#1b1430;--creme:#f6f1da;--coque:#4a2380;--coque2:#2e1457;--bezel:#2b2b40;--a:#e0245e;--jaune:#ffd23f;--turq:#2ec4b6;--bleu:#3a86ff;--vert:#5fd068;--pixel:'Press Start 2P',monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:22px/1.05 'VT323',monospace;background:var(--coque2);
+  display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px)}
+#fond{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none;image-rendering:pixelated}
+/* voile : presque rien sur l'accueil ; ailleurs, la coque violette (points en relief) recouvre le décor */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(#ffffff14 1px,transparent 1.5px) 0 0/6px 6px,var(--coque);opacity:.94;transition:opacity .3s}
+body.accueil::before{opacity:0}
+/* lignes d'écran par-dessus tout */
+body::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,#0000000f 2px 3px)}
+button,input,a{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;border-radius:0}
+:focus-visible{outline:3px dashed var(--jaune);outline-offset:3px}
+
+/* ---- en-tête ---- */
+.top{display:flex;gap:10px;align-items:center;margin-bottom:12px;transition:margin .3s}
+h1{margin:0}
+.petit{font:11px/1 var(--pixel);color:var(--creme);text-shadow:2px 2px 0 var(--ink);white-space:nowrap}
+.multi span:nth-child(5n+1){color:var(--a)}.multi span:nth-child(5n+2){color:#b06cff}.multi span:nth-child(5n+3){color:var(--vert)}
+.multi span:nth-child(5n+4){color:var(--jaune)}.multi span:nth-child(5n+5){color:var(--bleu)}
+.logo{display:none}
+.accueil .petit{display:none}
+.accueil .top{flex-direction:column;align-items:stretch;margin-top:47vh}
+/* accueil : carte de titre façon jeu GBC, en haut sur les arbres */
+.accueil .logo{display:block;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 4vh);margin:auto;width:max-content;max-width:92vw;
+  background:var(--creme);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:14px 18px 12px;text-align:center}
+.logo .l1,.logo .l2,.logo .l3{display:block}
+.logo .l1{font:30px/1 var(--pixel);color:var(--coque);text-shadow:3px 3px 0 #c9b8ef}
+.logo .l2{font:18px/1 var(--pixel);letter-spacing:6px;margin-top:10px;text-shadow:2px 2px 0 var(--ink)}
+.logo .l3{font:8px/1 var(--pixel);margin-top:10px;color:var(--ink);opacity:.6}
+
+/* ---- recherche ---- */
+input{flex:1;min-width:0;background:var(--creme);color:var(--ink);border:3px solid var(--ink);padding:8px 10px;font-size:24px;box-shadow:4px 4px 0 var(--ink);outline:none;-webkit-appearance:none;border-radius:0}
+input::placeholder{color:#7d7591}
+.accueil input{flex:none;font-size:26px;padding:12px}
+
+/* ---- liste ---- */
+#sug{overflow:auto;flex:1;padding:0 4px 4px 0}#sug:empty,#fiche:empty{display:none}
+.row{display:flex;gap:10px;align-items:center;background:var(--creme);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:5px;margin-bottom:8px;cursor:pointer}
+.row:active{transform:translate(3px,3px);box-shadow:none}
+.row img{width:40px;height:56px;object-fit:cover;border:2px solid var(--ink);background:var(--bezel)}
+.row b{display:block;font-weight:400;font-size:24px}
+.mute{color:#6b6380;font-size:18px}
+.vide{color:var(--creme);font:10px/1.6 var(--pixel);text-shadow:2px 2px 0 var(--ink)}
+
+/* ---- fiche : l'écran de la console ---- */
+#fiche{flex:1;display:flex;flex-direction:column;min-height:0;gap:10px}
+.ecran{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bezel);border:4px solid var(--ink);border-radius:0 0 28px 0;box-shadow:5px 5px 0 var(--ink);padding:8px 12px 12px}
+.led{font:7px/1 var(--pixel);color:#a7a3c2;display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.led::before{content:"";width:8px;height:8px;background:var(--a);box-shadow:0 0 6px var(--a)}
+.carte{flex:1;min-height:0;position:relative}
+.carte img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.titre{text-align:center;margin-top:8px;color:var(--creme)}
+.titre b{display:block;font-weight:400;font-size:26px}
+.titre .mute{color:#a7a3c2}
+.ligne{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+#filtres{display:flex;flex-direction:column;gap:8px}
+.lang,.etat,.ed1{border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:0}
+.lang:active,.etat:active,.ed1:active,.cta:active{transform:translate(3px,3px);box-shadow:none}
+.lang{background:var(--creme);font-size:22px;line-height:1;width:44px;height:38px;opacity:.55}
+.lang.on{opacity:1;background:var(--jaune)}
+/* pastilles d'état aux couleurs de Cardmarket */
+.etat{font:9px/1 var(--pixel);color:#fff;text-shadow:1px 1px 0 var(--ink);width:40px;height:32px;opacity:.35}
+.etat.ok{opacity:1}.etat.on{outline:3px solid var(--jaune);outline-offset:-7px}
+.MT{background:#17a2b8}.NM{background:#28a745}.EX{background:#9bc43c}.GD{background:#e3b505}.LP{background:#f5841f}.PL{background:#e8572c}.PO{background:#c82333}
+.ed1{font:9px/1 var(--pixel);background:var(--creme);padding:9px 12px;opacity:.7}
+.ed1.on{background:var(--jaune);opacity:1}
+/* bouton principal = bouton A de la console */
+.cta{display:block;text-align:center;background:var(--a);color:var(--creme);text-decoration:none;font:12px/1.4 var(--pixel);padding:14px 10px;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);text-shadow:2px 2px 0 var(--ink)}
 </style>
 </head>
 <body class="accueil">
 <!-- fond animé ; fond.webp sert d'image en attendant la vidéo (ou si elle ne se lance pas) -->
 <video id="fond" src="fond.mp4" poster="fond.webp" autoplay muted loop playsinline aria-hidden="true"></video>
-<div class="top"><h1><span class="petit">Wizard<span>Price</span></span>
-  <svg class="logo" viewBox="0 0 360 200" role="img" aria-label="WizardPrice">
-    <defs>
-      <linearGradient id="or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".5" stop-color="#ffcb05"/><stop offset="1" stop-color="#c98a00"/></linearGradient>
-      <linearGradient id="lettres" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7b2ff"/><stop offset="1" stop-color="#7a74d1"/></linearGradient>
-      <radialGradient id="halo"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff8" /><stop offset="1" stop-color="#fff0"/></radialGradient>
-    </defs>
-    <!-- bannière en vague, bord doré -->
-    <path d="M14 70 C90 18 230 8 346 34 L334 166 C232 146 110 156 26 194 Z" fill="#0b0b10" stroke="url(#or)" stroke-width="7" stroke-linejoin="round"/>
-    
-    <g transform="rotate(-6 180 100)" font-family="Georgia,'Times New Roman',serif" font-weight="700" text-anchor="middle" fill="url(#lettres)" stroke="#0b0b10" stroke-width="1">
-      <text x="180" y="108" font-size="72" letter-spacing="1">Wizard</text>
-      <text x="188" y="142" font-size="25" letter-spacing="9" fill="url(#or)">PRICE</text>
-    </g>
-    <!-- étincelle sur le W -->
-    <g transform="translate(96 62)">
-      <circle r="30" fill="url(#halo)"/>
-      <path d="M0 -40 L5 -5 L40 0 L5 5 L0 40 L-5 5 L-40 0 L-5 -5 Z" fill="#fff"/>
-      <path d="M0 -18 L3 -3 L18 0 L3 3 L0 18 L-3 3 L-18 0 L-3 -3 Z" fill="#fff" transform="rotate(45)"/>
-    </g>
-  </svg></h1>
-  <input id="q" type="search" placeholder="Chargement…" autocomplete="off" autocorrect="off" spellcheck="false" disabled></div>
+<div class="top"><h1 aria-label="WizardPrice">
+  <span class="petit">WIZARD<span class="multi"><span>P</span><span>R</span><span>I</span><span>C</span><span>E</span></span></span>
+  <span class="logo" aria-hidden="true"><span class="l1">WIZARD</span><span class="l2 multi"><span>P</span><span>R</span><span>I</span><span>C</span><span>E</span></span><span class="l3">CARTES WIZARD · CARDMARKET</span></span>
+</h1>
+  <input id="q" type="search" placeholder="Chargement…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" disabled></div>
 <div id="sug"></div>
 <div id="fiche"></div>
 <script>
@@ -85,7 +101,7 @@ const SETS = ['base1','base2','base3','base5','neo1','neo2','neo3','neo4']; // e
 const LANGUES = [['🇫🇷','2','Français'],['🇬🇧','1','Anglais'],['🇩🇪','3','Allemand'],['🇮🇹','5','Italien'],['🇪🇸','4','Espagnol']];
 const ETATS = [['MT','Mint'],['NM','Near Mint'],['EX','Excellent'],['GD','Good'],['LP','Light Played'],['PL','Played'],['PO','Poor']]; // minCondition = rang (1 à 7)
 const filtres = {language:'2', minCondition:'4', isFirstEd:''}; // par défaut : français, Good minimum, toutes éditions
-const plat = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const plat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const $ = id => document.getElementById(id);
 const cartes = {};
 let carte = null, URLS = {};
@@ -104,7 +120,7 @@ Promise.all([fetch('urls.json').then(r => r.json()).then(u => URLS = u).catch(()
     const fr = res[i], en = Object.fromEntries(res[i+1].cards.map(c => [c.id, c.name]));
     for (const c of fr.cards) cartes[c.id] = {...c, set: fr.name, total: fr.cardCount.official, en: en[c.id] || c.name, cle: plat(c.name) + ' ' + plat(en[c.id] || '')};
   }
-  $('q').disabled = false; $('q').placeholder = 'Rechercher une carte (ex : drac)';
+  $('q').disabled = false; $('q').placeholder = 'Nom de carte…';
 }).catch(() => $('q').placeholder = 'Erreur réseau, recharge');
 
 $('q').oninput = () => {
@@ -115,7 +131,7 @@ $('q').oninput = () => {
   const res = Object.values(cartes).filter(c => c.cle.includes(q)).sort((a,b) => b.cle.startsWith(q) - a.cle.startsWith(q)).slice(0, 40);
   $('sug').innerHTML = res.map(c => `<div class="row" data-id="${c.id}"><img src="${c.image}/low.webp" loading="lazy" alt="">
     <div><b>${c.name}</b><span class="mute">${c.set} · ${c.localId}/${c.total}</span></div></div>`).join('')
-    || '<p class="mute">Aucune carte trouvée.</p>';
+    || '<p class="vide">AUCUNE CARTE TROUVÉE…</p>';
 };
 $('q').onfocus = () => $('q').select();
 $('sug').onclick = e => { const d = e.target.closest('[data-id]'); if (d) ouvrir(d.dataset.id); };
@@ -123,21 +139,22 @@ $('sug').onclick = e => { const d = e.target.closest('[data-id]'); if (d) ouvrir
 function ouvrir(id) {
   carte = cartes[id];
   $('sug').innerHTML = ''; $('q').blur();
-  $('fiche').innerHTML = `<div class="carte"><img src="${carte.image}/high.webp" alt="${carte.name}"></div>
-    <div class="titre"><b>${carte.name}</b><div class="mute">${carte.en} · ${carte.set} · ${carte.localId}/${carte.total}</div></div>
-    <div class="ligne" id="filtres"></div>
-    <a id="cm" class="cta" target="_blank" rel="noopener">Voir sur Cardmarket</a>`;
+  $('fiche').innerHTML = `<div class="ecran"><div class="led">POWER</div>
+      <div class="carte"><img src="${carte.image}/high.webp" alt="${carte.name}"></div>
+      <div class="titre"><b>${carte.name}</b><span class="mute">${carte.en} · ${carte.set} · ${carte.localId}/${carte.total}</span></div></div>
+    <div id="filtres"></div>
+    <a id="cm" class="cta" target="_blank" rel="noopener">▶ VOIR SUR CARDMARKET</a>`;
   majFiltres();
 }
 
 function majFiltres() {
   const min = +filtres.minCondition || 8;
-  $('filtres').innerHTML =
+  $('filtres').innerHTML = '<div class="ligne">' +
     LANGUES.map(([drapeau, v, nom]) => `<button class="lang${filtres.language === v ? ' on' : ''}" data-f="language" data-v="${v}" aria-label="${nom}" aria-pressed="${filtres.language === v}">${drapeau}</button>`).join('')
-    + '<div style="flex-basis:100%"></div>'
+    + '</div><div class="ligne">'
     + ETATS.map(([code, nom], i) => `<button class="etat ${code}${i + 1 <= min ? ' ok' : ''}${i + 1 === min ? ' on' : ''}" data-f="minCondition" data-v="${i + 1}" aria-label="${nom} minimum" aria-pressed="${i + 1 === min}">${code}</button>`).join('')
-    + '<div style="flex-basis:100%"></div>'
-    + `<button class="ed1${filtres.isFirstEd ? ' on' : ''}" data-f="isFirstEd" data-v="Y" aria-pressed="${!!filtres.isFirstEd}">1re Édition</button>`;
+    + '</div><div class="ligne">'
+    + `<button class="ed1${filtres.isFirstEd ? ' on' : ''}" data-f="isFirstEd" data-v="Y" aria-pressed="${!!filtres.isFirstEd}">1RE ÉDITION</button></div>`;
   $('cm').href = urlCardmarket(carte);
 }
 
