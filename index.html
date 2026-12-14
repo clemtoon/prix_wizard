@@ -108,11 +108,17 @@ function urlCardmarket(c) {
 }
 
 Promise.all([fetch('urls.json').then(r => r.json()).then(u => URLS = u).catch(() => {}),
-  ...SETS.flatMap(s => ['fr','en'].map(l => fetch(`${API}${l}/sets/${s}`).then(r => r.json())))]).then(([, ...res]) => {
+  ...SETS.flatMap(s => ['fr','en'].map(l => fetch(`${API}${l}/sets/${s}`).then(r => r.json())))]).then(async ([, ...res]) => {
   for (let i = 0; i < res.length; i += 2) {
     const fr = res[i], en = Object.fromEntries(res[i+1].cards.map(c => [c.id, c.name]));
     for (const c of fr.cards) cartes[c.id] = {...c, set: fr.name, total: fr.cardCount.official, en: en[c.id] || c.name, cle: plat(c.name) + ' ' + plat(en[c.id] || '')};
   }
+  // Promos Wizards : la liste FR de TCGdex est incomplète, sans images et mal numérotée ; on part de la liste anglaise
+  // et on reprend le nom français des autres extensions (Meowth → Miaouss), sinon le nom anglais
+  const nomFr = Object.fromEntries(Object.values(cartes).map(c => [c.en, c.name]));
+  const promos = await fetch(API + 'en/sets/basep').then(r => r.json()).catch(() => ({cards: []}));
+  for (const c of promos.cards) { const nom = nomFr[c.name] || c.name;
+    cartes[c.id] = {...c, name: nom, set: 'Promo Wizards', total: promos.cardCount.official, en: c.name, cle: plat(nom) + ' ' + plat(c.name) + ' promo'}; }
   $('q').disabled = false; $('q').placeholder = 'Nom de carte…';
 }).catch(() => $('q').placeholder = 'Erreur réseau, recharge');
 
