@@ -1,63 +1,68 @@
-# Génère apple-touch-icon.png (icône iPhone de WizardPrice), même dessin que le logo SVG de index.html.
+# Génère apple-touch-icon.png (icône iPhone de WizardPrice) en style Game Boy Color :
+# coque violette, écran de console, « WIZARD » et « PRICE » en lettres pixel dessinées case par case.
 # Lancer : powershell -ExecutionPolicy Bypass -File icone.ps1
 Add-Type -AssemblyName System.Drawing
 $N = 1024
 $bmp = New-Object System.Drawing.Bitmap $N, $N
 $g = [System.Drawing.Graphics]::FromImage($bmp)
-$g.SmoothingMode = 'AntiAlias'; $g.TextRenderingHint = 'AntiAliasGridFit'; $g.InterpolationMode = 'HighQualityBicubic'
+$g.SmoothingMode = 'None'  # pixels nets
 function C($hex, $a = 255) { [System.Drawing.Color]::FromArgb($a, [Convert]::ToInt32($hex.Substring(0,2),16), [Convert]::ToInt32($hex.Substring(2,2),16), [Convert]::ToInt32($hex.Substring(4,2),16)) }
-function P($x, $y) { New-Object System.Drawing.PointF ([single]$x), ([single]$y) }
+function B($hex, $a = 255) { New-Object System.Drawing.SolidBrush (C $hex $a) }
+$ink = '1b1430'
 
-# fond : forêt sombre, halo plus clair au centre (iOS arrondit lui-même les coins)
-$rect = New-Object System.Drawing.Rectangle 0, 0, $N, $N
-$g.FillRectangle((New-Object System.Drawing.Drawing2D.LinearGradientBrush $rect, (C '1d5a48'), (C '06120f'), 90), $rect)
-$halo = New-Object System.Drawing.Drawing2D.GraphicsPath
-$halo.AddEllipse(-200, 80, $N + 400, 860)
-$hb = New-Object System.Drawing.Drawing2D.PathGradientBrush $halo
-$hb.CenterColor = C '6fd3b0' 90; $hb.SurroundColors = @((C '06120f' 0))
-$g.FillPath($hb, $halo)
-# quelques lucioles
-$rnd = New-Object System.Random 7
-foreach ($i in 1..26) { $r = $rnd.Next(5, 14); $g.FillEllipse((New-Object System.Drawing.SolidBrush (C 'bff7a8' $rnd.Next(60, 170))), $rnd.Next(30, $N - 30), $rnd.Next(30, $N - 30), $r, $r) }
+# coque violette avec grain en points (iOS arrondit lui-même les coins)
+$g.FillRectangle((B '4a2380'), 0, 0, $N, $N)
+for ($y = 12; $y -lt $N; $y += 24) { for ($x = 12; $x -lt $N; $x += 24) { $g.FillRectangle((B 'ffffff' 22), $x, $y, 4, 4) } }
 
-# bannière : coordonnées du logo (viewBox 360x200) agrandies et centrées
-$s = 2.65; $ox = ($N - 360 * $s) / 2; $oy = ($N - 200 * $s) / 2 + 10
-function Q($x, $y) { P ($ox + $x * $s) ($oy + $y * $s) }
-$ban = New-Object System.Drawing.Drawing2D.GraphicsPath
-$ban.AddBezier((Q 14 70), (Q 90 18), (Q 230 8), (Q 346 34))
-$ban.AddLine((Q 346 34), (Q 334 166))
-$ban.AddBezier((Q 334 166), (Q 232 146), (Q 110 156), (Q 26 194))
-$ban.CloseFigure()
-$ombre = $ban.Clone(); $m = New-Object System.Drawing.Drawing2D.Matrix; $m.Translate(0, 22); $ombre.Transform($m)
-$g.FillPath((New-Object System.Drawing.SolidBrush (C '000000' 120)), $ombre)
-$g.FillPath((New-Object System.Drawing.SolidBrush (C '0b0b10')), $ban)
-$or = New-Object System.Drawing.Drawing2D.LinearGradientBrush $rect, (C 'ffe27a'), (C 'c98a00'), 45
-$pen = New-Object System.Drawing.Pen $or, 20; $pen.LineJoin = 'Round'
-$g.DrawPath($pen, $ban)
-
-# texte incliné comme le logo
-$g.TranslateTransform($ox + 180 * $s, $oy + 100 * $s); $g.RotateTransform(-6)
-$fmt = New-Object System.Drawing.StringFormat; $fmt.Alignment = 'Center'; $fmt.LineAlignment = 'Center'
-$lettres = New-Object System.Drawing.Drawing2D.LinearGradientBrush (New-Object System.Drawing.Rectangle 0, -120, 10, 200), (C 'c4c0ff'), (C '7a74d1'), 90
-$g.DrawString('Wizard', (New-Object System.Drawing.Font 'Georgia', 178, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)), $lettres, (P 0 -22), $fmt)
-$g.DrawString('P R I C E', (New-Object System.Drawing.Font 'Georgia', 64, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)), (New-Object System.Drawing.SolidBrush (C 'ffcb05')), (P 14 108), $fmt)
-$g.ResetTransform()
-
-# étincelle sur le W
-$cx = $ox + 96 * $s; $cy = $oy + 62 * $s
-$glow = New-Object System.Drawing.Drawing2D.GraphicsPath; $glow.AddEllipse($cx - 110, $cy - 110, 220, 220)
-$gb = New-Object System.Drawing.Drawing2D.PathGradientBrush $glow; $gb.CenterColor = C 'ffffff' 230; $gb.SurroundColors = @((C 'ffffff' 0))
-$g.FillPath($gb, $glow)
-function Etoile($r, $w, $angle) {
-  $pts = @(); foreach ($k in 0..7) { $a = ($k * 45 + $angle) * [Math]::PI / 180; $rr = if ($k % 2) { $w } else { $r }; $pts += P ($cx + $rr * [Math]::Sin($a)) ($cy - $rr * [Math]::Cos($a)) }
-  $g.FillPolygon((New-Object System.Drawing.SolidBrush (C 'ffffff')), [System.Drawing.PointF[]]$pts)
+# écran de la console : cadre gris foncé, coin bas-droit arrondi, ombre en escalier
+function Cadre($x, $y, $w, $h, $r) {
+  $p = New-Object System.Drawing.Drawing2D.GraphicsPath
+  $p.AddLine($x, $y, $x + $w, $y); $p.AddLine($x + $w, $y, $x + $w, $y + $h - $r)
+  $p.AddArc($x + $w - 2 * $r, $y + $h - 2 * $r, 2 * $r, 2 * $r, 0, 90)
+  $p.AddLine($x + $w - $r, $y + $h, $x, $y + $h); $p.CloseFigure(); $p
 }
-Etoile 125 16 0; Etoile 55 9 45
+$g.SmoothingMode = 'AntiAlias'
+$g.FillPath((B $ink), (Cadre 108 168 840 680 90))          # ombre
+$g.FillPath((B $ink), (Cadre 76 136 840 680 90))           # bord noir
+$g.FillPath((B '2b2b40'), (Cadre 92 152 808 648 76))       # cadre gris
+$g.SmoothingMode = 'None'
+$g.FillRectangle((B 'e0245e'), 132, 190, 26, 26)           # LED rouge
+$g.FillRectangle((B 'e0245e' 70), 124, 182, 42, 42)
+$g.FillRectangle((B $ink), 136, 248, 728, 500)             # bord de l'écran
+$g.FillRectangle((B 'f6f1da'), 146, 258, 708, 480)         # écran crème
+
+# police pixel 5x7
+$F = @{
+  W = '10001','10001','10001','10101','10101','11011','10001'
+  I = '11111','00100','00100','00100','00100','00100','11111'
+  Z = '11111','00001','00010','00100','01000','10000','11111'
+  A = '01110','10001','10001','11111','10001','10001','10001'
+  R = '11110','10001','10001','11110','10100','10010','10001'
+  D = '11110','10001','10001','10001','10001','10001','11110'
+  P = '11110','10001','10001','11110','10000','10000','10000'
+  C = '01111','10000','10000','10000','10000','10000','01111'
+  E = '11111','10000','10000','11110','10000','10000','11111'
+}
+function Mot($mot, $s, $y, $couleurs, $ombre, $d) {
+  $larg = ($mot.Length * 6 - 1) * $s; $x0 = [int](500 - $larg / 2)
+  foreach ($passe in 'ombre', 'lettre') {
+    for ($i = 0; $i -lt $mot.Length; $i++) {
+      $glyphe = $F[[string]$mot[$i]]
+      $brosse = if ($passe -eq 'ombre') { B $ombre } else { B $couleurs[$i % $couleurs.Count] }
+      $dx = if ($passe -eq 'ombre') { $d } else { 0 }
+      for ($r = 0; $r -lt 7; $r++) { for ($c = 0; $c -lt 5; $c++) {
+        if ($glyphe[$r][$c] -eq '1') { $g.FillRectangle($brosse, $x0 + ($i * 6 + $c) * $s + $dx, $y + $r * $s + $dx, $s, $s) }
+      } }
+    }
+  }
+}
+Mot 'WIZARD' 19 330 @('4a2380') 'c9b8ef' 6
+Mot 'PRICE' 16 528 @('e0245e', 'b06cff', '5fd068', 'ffd23f', '3a86ff') $ink 5
 
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
-# iOS attend 180 px ; on réduit depuis 1024 pour un rendu net
+# iOS attend 180 px ; on réduit depuis 1024
 $petit = New-Object System.Drawing.Bitmap 180, 180
-$g2 = [System.Drawing.Graphics]::FromImage($petit); $g2.InterpolationMode = 'HighQualityBicubic'; $g2.SmoothingMode = 'AntiAlias'
+$g2 = [System.Drawing.Graphics]::FromImage($petit); $g2.InterpolationMode = 'HighQualityBicubic'
 $g2.DrawImage($bmp, 0, 0, 180, 180)
 $petit.Save((Join-Path $dir 'apple-touch-icon.png'), [System.Drawing.Imaging.ImageFormat]::Png)
 $bmp.Save((Join-Path $dir 'icone-1024.png'), [System.Drawing.Imaging.ImageFormat]::Png)
