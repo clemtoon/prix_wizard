@@ -107,7 +107,7 @@ function urlCardmarket(c) {
   return base + (p ? (base.includes('?') ? '&' : '?') + p : '');
 }
 
-Promise.all([fetch('urls.json').then(r => r.json()).then(u => URLS = u).catch(() => {}),
+Promise.all([fetch('urls.json', {cache: 'no-cache'}).then(r => r.json()).then(u => URLS = u).catch(() => {}),
   ...SETS.flatMap(s => ['fr','en'].map(l => fetch(`${API}${l}/sets/${s}`).then(r => r.json())))]).then(async ([, ...res]) => {
   for (let i = 0; i < res.length; i += 2) {
     const fr = res[i], en = Object.fromEntries(res[i+1].cards.map(c => [c.id, c.name]));
@@ -163,6 +163,15 @@ $('fiche').onclick = e => {
   filtres[b.dataset.f] = filtres[b.dataset.f] === b.dataset.v ? '' : b.dataset.v;
   majFiltres();
 };
+
+// GitHub Pages laisse l'iPhone garder la page 10 min : si le code en ligne diffère de celui-ci, on recharge la dernière version
+// (une seule tentative par minute, pour ne jamais boucler si le serveur sert encore l'ancienne)
+fetch(location.pathname, {cache: 'no-store'}).then(r => r.text()).then(t => {
+  if (t.includes('<title>') && !t.includes(document.querySelector('script:not([src])').textContent) && Date.now() - (+sessionStorage.maj || 0) > 60000) {
+    sessionStorage.maj = Date.now();
+    location.replace(location.pathname + '?v=' + Date.now());
+  }
+}).catch(() => {});
 </script>
 </body>
 </html>
