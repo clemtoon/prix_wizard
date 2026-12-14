@@ -31,19 +31,12 @@ button{cursor:pointer;touch-action:manipulation;border-radius:0}
 /* ---- en-tête ---- */
 .top{display:flex;gap:10px;align-items:center;margin-bottom:12px;transition:margin .3s}
 h1{margin:0}
-.petit{font:11px/1 var(--pixel);color:var(--creme);text-shadow:2px 2px 0 var(--ink);white-space:nowrap}
-.multi span:nth-child(5n+1){color:var(--a)}.multi span:nth-child(5n+2){color:#b06cff}.multi span:nth-child(5n+3){color:var(--vert)}
-.multi span:nth-child(5n+4){color:var(--jaune)}.multi span:nth-child(5n+5){color:var(--bleu)}
+/* logo : en petit à côté de la recherche, en grand en haut de l'accueil */
+.petit{display:block;width:42px;height:42px;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
 .logo{display:none}
 .accueil .petit{display:none}
 .accueil .top{flex-direction:column;align-items:stretch;margin-top:47vh}
-/* accueil : carte de titre façon jeu GBC, en haut sur les arbres */
-.accueil .logo{display:block;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 4vh);margin:auto;width:max-content;max-width:92vw;
-  background:var(--creme);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:14px 18px 12px;text-align:center}
-.logo .l1,.logo .l2,.logo .l3{display:block}
-.logo .l1{font:30px/1 var(--pixel);color:var(--coque);text-shadow:3px 3px 0 #c9b8ef}
-.logo .l2{font:18px/1 var(--pixel);letter-spacing:6px;margin-top:10px;text-shadow:2px 2px 0 var(--ink)}
-.logo .l3{font:8px/1 var(--pixel);margin-top:10px;color:var(--ink);opacity:.6}
+.accueil .logo{display:block;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 4vh);margin:auto;width:min(30vh,50vw);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}
 
 /* ---- recherche ---- */
 input{flex:1;min-width:0;background:var(--creme);color:var(--ink);border:3px solid var(--ink);padding:8px 10px;font-size:24px;box-shadow:4px 4px 0 var(--ink);outline:none;-webkit-appearance:none;border-radius:0}
@@ -89,8 +82,8 @@ input::placeholder{color:#7d7591}
 <!-- fond animé ; fond.webp sert d'image en attendant la vidéo (ou si elle ne se lance pas) -->
 <video id="fond" src="fond.mp4" poster="fond.webp" autoplay muted loop playsinline aria-hidden="true"></video>
 <div class="top"><h1 aria-label="Whatprice">
-  <span class="petit">WHAT<span class="multi"><span>P</span><span>R</span><span>I</span><span>C</span><span>E</span></span></span>
-  <span class="logo" aria-hidden="true"><span class="l1">WHAT</span><span class="l2 multi"><span>P</span><span>R</span><span>I</span><span>C</span><span>E</span></span><span class="l3">CARTES WIZARD · CARDMARKET</span></span>
+  <img class="petit" src="apple-touch-icon.png" alt="">
+  <img class="logo" src="apple-touch-icon.png" alt="">
 </h1>
   <input id="q" type="search" placeholder="Chargement…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" disabled></div>
 <div id="sug"></div>
