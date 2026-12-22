@@ -76,6 +76,10 @@ input::placeholder{color:#7d7591}
 .ed1.on{background:var(--jaune);opacity:1}
 /* bouton principal = bouton A de la console */
 .cta{display:block;text-align:center;background:var(--a);color:var(--creme);text-decoration:none;font:12px/1.4 var(--pixel);padding:14px 10px;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);text-shadow:2px 2px 0 var(--ink)}
+/* prix relevés (cardex) */
+#prix{max-height:35%;overflow:auto;flex:none}#prix:empty{display:none}
+#prix table{width:100%;border-collapse:collapse;background:var(--creme);border:3px solid var(--ink);text-align:right;font-size:19px}
+#prix caption{color:var(--creme);text-align:left}#prix th,#prix td{padding:1px 5px}#prix th:first-child{text-align:left}
 </style>
 </head>
 <body class="accueil">
@@ -94,6 +98,8 @@ const SETS = ['base1','base2','base3','base5','neo1','neo2','neo3','neo4']; // e
 const LANGUES = [['🇫🇷','2','Français'],['🇬🇧','1','Anglais'],['🇩🇪','3','Allemand'],['🇮🇹','5','Italien'],['🇪🇸','4','Espagnol']];
 const ETATS = [['MT','Mint'],['NM','Near Mint'],['EX','Excellent'],['GD','Good'],['LP','Light Played'],['PL','Played'],['PO','Poor']]; // minCondition = rang (1 à 7)
 const filtres = {language:'2', minCondition:'4', isFirstEd:''}; // par défaut : français, Good minimum, toutes éditions
+// Supabase (adresse du projet + clé « publishable », publique par nature). Vide = pas de tableau de prix.
+const SB_URL = '', SB_KEY = '';
 const plat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const $ = id => document.getElementById(id);
 const cartes = {};
@@ -141,9 +147,27 @@ function ouvrir(id) {
   $('fiche').innerHTML = `<div class="ecran"><div class="led">POWER</div>
       <div class="carte"><img src="${carte.image}/high.webp" alt="${carte.name}"></div>
       <div class="titre"><b>${carte.name}</b><span class="mute">${carte.en} · ${carte.set} · ${carte.localId}/${carte.total}</span></div></div>
+    <div id="prix" aria-live="polite"></div>
     <div id="filtres"></div>
     <a id="cm" class="cta" target="_blank" rel="noopener">▶ VOIR SUR CARDMARKET</a>`;
   majFiltres();
+  majPrix(id);
+}
+
+async function majPrix(id) {
+  if (!SB_URL) return;
+  const box = $('prix');
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/prix?carte=eq.${encodeURIComponent(id)}`, {headers: {apikey: SB_KEY}});
+    if (!r.ok) throw r.status;
+    const lignes = await r.json();
+    box.innerHTML = [true, false].map(ed1 => {
+      const l = lignes.filter(x => x.ed1 === ed1).sort((a, b) => ETATS.findIndex(e => e[0] === a.etat) - ETATS.findIndex(e => e[0] === b.etat));
+      return l.length ? `<table><caption>${ed1 ? '1re' : '2e'} édition · FR · ${new Date(l[0].jour).toLocaleDateString('fr-FR')}</caption>
+        <tr><th>État</th><th>Nb</th><th>Min</th><th>Méd.</th><th>Moy.</th><th>Max</th></tr>`
+        + l.map(x => `<tr><th>${x.etat}</th><td>${+x.n}</td>` + [x.mini, x.mediane, x.moyenne, x.maxi].map(v => `<td>${(+v).toFixed(2)}</td>`).join('') + '</tr>').join('') + '</table>' : '';
+    }).join('');
+  } catch { box.innerHTML = '<p class="vide">PRIX INDISPONIBLES</p>'; }
 }
 
 function majFiltres() {
